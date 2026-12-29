@@ -1,0 +1,49 @@
+# Übernimmt den gemeinsamen Motor (index.html, admin.html, admin/admin.js …) aus dem Repo patagonien.
+# Welche Dateien zum Motor gehören, steht dort in engine.txt. Reiseinhalte (trip/, img/, data/) bleiben unberührt.
+name: Motor aus patagonien übernehmen
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: motor-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Motor holen und übernehmen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/MartinJutzMJU/patagonien.git /tmp/motor
+          while IFS= read -r f || [ -n "$f" ]; do
+            f="${f%%$'\r'}"
+            [ -z "$f" ] && continue
+            case "$f" in
+              /*|*..*|trip/*|img/*|data/*|.github/*) echo "Übersprungen (nicht erlaubt): $f"; continue ;;
+            esac
+            mkdir -p "$(dirname "$f")"
+            cp "/tmp/motor/$f" "$f"
+          done < /tmp/motor/engine.txt
+          cp /tmp/motor/engine.txt engine.txt
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "motor-sync"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Motor aus patagonien übernommen ($(git -C /tmp/motor rev-parse --short HEAD))"
+            git push
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || echo "Pages-Build startet von selbst"
+          else
+            echo "Motor ist aktuell."
+          fi
