@@ -1,0 +1,5 @@
+[
+ {"id": "hin-tgv", "art": "zug", "richtung": "hin", "von": "Zürich HB", "nach": "Paris Gare de Lyon", "datum": "2027-06-10", "nummer": "TGV Lyria", "stage": "T1", "anbieter": "sbb", "status": "offen"},
+ {"id": "mietauto", "art": "mietauto", "richtung": "zwischen", "von": "Paris", "nach": "Paris", "datum": "2027-06-11", "bis": "2027-06-23", "stage": "T2", "status": "offen", "notiz": "Abholung in Paris, Rückgabe vor dem Stadtaufenthalt"},
+ {"id": "rueck-tgv", "art": "zug", "richtung": "rueck", "von": "Paris Gare de Lyon", "nach": "Zürich HB", "datum": "2027-06-25", "nummer": "TGV Lyria", "stage": "T16", "anbieter": "sbb", "status": "offen"}
+]

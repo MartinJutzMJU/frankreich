@@ -16,7 +16,7 @@ const TRIP = {
   totalKm: 1775,
   totalDays: 16,
   map: { center: [-1.2, 48.5], zoom: 6.2 },
-  features: { arcade: false, pass: true, hotels: true },
+  features: { arcade: false, pass: true, hotels: true, anreise: true },
   country: 'Frankreich',
   currency: 'EUR',
   costCategories: ['Anreise & Bahn', 'Mietauto', 'Treibstoff', 'Maut & Parkieren', 'Unterkunft', 'Essen & Trinken',
