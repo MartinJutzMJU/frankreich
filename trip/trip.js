@@ -16,7 +16,13 @@ const TRIP = {
   totalKm: 1775,
   totalDays: 16,
   map: { center: [-1.2, 48.5], zoom: 6.2 },
-  features: { arcade: false, pass: true },
+  features: { arcade: false, pass: true, hotels: true },
+  country: 'Frankreich',
+  currency: 'EUR',
+  costCategories: ['Anreise & Bahn', 'Mietauto', 'Treibstoff', 'Maut & Parkieren', 'Unterkunft', 'Essen & Trinken',
+    'Bar & Café', 'Eintritte & Führungen', 'Einkäufe', 'Sonstiges'],
+  // Rahmenbedingungen für die Hotelsuche auf Booking.com (im Reiter Hotels anpassbar, im Admin speicherbar)
+  hotelDefaults: { erwachsene: 2, einzelzimmer: false, zimmer: 1, fruehstueck: true, sterne: [3, 4], bewertung: 8, storno: true, parkplatz: true, arten: ['hotel', 'bnb'], preisMax: 0, waehrung: 'EUR' },
   sources: [
     ['Wikipedia (de/fr/en)', 'Gezeiten, Klippen, D-Day, Megalithen, Kulinarik, bretonische Sprache und Ortsnamen.'],
     ['Mémorial de Caen, ABMC & British Museum', 'Zahlen zum 6. Juni 1944, Friedhöfe, Ausstellung des Teppichs von Bayeux 2026/27.'],
