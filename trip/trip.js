@@ -16,9 +16,16 @@ const TRIP = {
   totalKm: 1775,
   totalDays: 16,
   map: { center: [-1.2, 48.5], zoom: 6.2 },
-  features: { arcade: false, pass: false },
-  sources: [],
-  pass: { title: '🛂 Reisepass', sub: 'Stempel für jede gelesene Story' }
+  features: { arcade: false, pass: true },
+  sources: [
+    ['Wikipedia (de/fr/en)', 'Gezeiten, Klippen, D-Day, Megalithen, Kulinarik, bretonische Sprache und Ortsnamen.'],
+    ['Mémorial de Caen, ABMC & British Museum', 'Zahlen zum 6. Juni 1944, Friedhöfe, Ausstellung des Teppichs von Bayeux 2026/27.'],
+    ['UNESCO & Centre des monuments nationaux', 'Welterbe Mont-Saint-Michel (1979) und Megalithen von Carnac (2025), Besuch der Alignements.'],
+    ['INAO, Tourisme Bretagne & Taste France', 'Geschützte Herkunftsbezeichnungen, Saisonzeiten, bretonische Spezialitäten.'],
+    ['Région Bretagne & Ofis publik ar brezhoneg', 'Sprachumfragen 2018 und 2024, bretonische Ortsnamen.'],
+    ['OpenStreetMap (Nominatim, OSRM)', 'Koordinaten der Orte und Strassenverlauf der Etappen.']
+  ],
+  pass: { title: '🛂 Reisepass Normandie & Bretagne', sub: 'Ein Stempel für jede gelesene Story' }
 };
 
 /* Etappen nach Reiseplan (Stand 29.12.2026). Ein Eintrag je Tag, coords = Übernachtungsort
@@ -43,9 +50,195 @@ const STAGES = [
   {"id": "T16", "label": "T16", "day": "Tag 16", "date": "25.06.", "weekday": "Freitag", "title": "Rückfahrt mit dem TGV", "km": 0, "totalKm": 1775, "surface": "asphalt", "ripioPct": 0, "ripioKm": 0, "status": "plan", "hotel": "Abreise", "coords": [2.3484, 48.8535], "photos": [], "theme": "blue", "text": "Rückfahrt mit dem TGV.", "kmLabel": "Rückreise"}
 ];
 
-/* Storys: id, num, icon, tag, title, sub, coords, photos [], theme, stampName, source,
-   text (Absatz oder Liste von Absätzen), facts [[Titel, Text], …]. Noch keine. */
-const STORYLINES = [];
+/* Storys: id, num, icon, tag, title, sub, coords, photos [], theme, color, stampName, source,
+   text (Absätze), facts [[Titel, Text], …], points [{ name, sub?, icon, coords, text, top?, zoom? }] (Pins auf der Karte),
+   showLokale (Liste der Restaurant- und Stationsvorschläge aus data/lokale.json).
+   Fakten recherchiert im Dezember 2026 aus den in «source» genannten öffentlichen Quellen. */
+const STORYLINES = [
+  { id: 'klippen', num: 1, icon: '🪨', tag: 'Storyline 1 · Küste', title: 'Felsen und Klippen', sub: 'Kreidetore von Étretat, rosa Granit, Sandstein und Quarzit bis zur Pointe du Raz.', coords: [-3.4748, 48.8347], photos: [], theme: 'amber', color: '#FF9F0A', stampName: 'Klippen-Wanderer', source: 'Wikipedia (de/fr/en), OpenStreetMap',
+    text: [
+      'In Étretat ist die Küste ein Meeresboden der Oberkreide, rund 90 Millionen Jahre alt: weisse Kreide mit dunklen Feuersteinbändern. Regen, Frost und Brandung haben drei Felstore herausgearbeitet, die Porte d\'Amont, die Porte d\'Aval und die grösste, die Manneporte. Vor der Porte d\'Aval steht die Aiguille, eine rund 55 m hohe Felsnadel. Die Klippen erreichen 75 bis 84 m und weichen an der Côte d\'Albâtre im Schnitt etwa 20 cm pro Jahr zurück.',
+      'An der Côte de Granit Rose ist der Fels rund 300 Millionen Jahre alt; die rosa Farbe kommt von Eisenoxid im Feldspat. Die Verwitterung formte Kugeln, Türme und Blockhaufen wie das Château du Diable. Dazwischen führt der Zöllnerpfad, heute der GR 34, 1791 gegen den Schmuggel angelegt und über 2000 km lang.',
+      'Weiter westlich wird es rauer: Am Cap Fréhel steigen rötliche Sandsteinklippen rund 70 m aus dem Meer, daneben steht die Burg Fort La Latte. Auf der Halbinsel Crozon ragen vor der Pointe de Pen-Hir die sechs Felsen der Tas de Pois aus dem Wasser. Ganz im Westen fällt die Pointe du Raz 72 m zum Raz de Sein ab, wo die Strömung bei Springtide bis 7 Knoten erreicht.'
+    ],
+    facts: [
+      ['Kreide von Étretat', 'Oberkreide (Turon und Coniac), rund 90 Mio. Jahre alt.'],
+      ['Aiguille', 'rund 55 m hoch (2012 gemessen 54,5 m bei Niedrigwasser).'],
+      ['Klippen von Étretat', 'Falaise d\'Aval 75 m, Falaise d\'Amont 84 m; die Manneporte ist das grösste der drei Tore.'],
+      ['Côte d\'Albâtre', '130 km Kreideküste, Rückgang 10–50 cm pro Jahr, im Mittel 20 cm.'],
+      ['Rosa Granit', 'rund 300 Mio. Jahre alt; die Farbe kommt von Hämatit (Eisenoxid) im Feldspat. Ploumanac\'h wurde 2015 zum Lieblingsdorf der Franzosen gewählt.'],
+      ['GR 34', 'der Zöllnerpfad, 1791 gegen den Schmuggel angelegt, heute über 2000 km vom Mont-Saint-Michel bis Saint-Nazaire.'],
+      ['Cap Fréhel', 'rund 70 m hohe Klippen aus rötlichem Sandstein, Leuchtturm von 1950 (32,85 m, 145 Stufen); Brutplatz von rund 85 % der französischen Trottellummen.'],
+      ['Fort La Latte', 'Burg aus dem 14. Jahrhundert auf einem Felssporn neben dem Cap Fréhel.'],
+      ['Pointe du Raz', '72 m hohes Granitkap, Grand Site de France, rund 1 Mio. Besucher pro Jahr; im Raz de Sein bis 7 Knoten Strömung, davor der Leuchtturm La Vieille (1882–1887).'],
+      ['Tas de Pois', 'sechs Felsen aus rund 460 Mio. Jahre altem Sandstein (Ordovizium) vor der Pointe de Pen-Hir.']
+    ],
+    pointsTitle: 'Klippen und Felsen an der Route',
+    points: [
+      { name: 'Aiguille und Porte d\'Aval', icon: '🪨', coords: [0.1930, 49.7072], text: 'Felsnadel und bekanntestes Tor von Étretat.', top: true, zoom: 15 },
+      { name: 'Manneporte', icon: '🌉', coords: [0.1892, 49.7044], text: 'Das grösste der drei Tore.', zoom: 15 },
+      { name: 'Porte d\'Amont', icon: '🌉', coords: [0.2059, 49.7145], text: 'Das kleinste Tor auf der Ostseite, Klippe 84 m.', zoom: 15 },
+      { name: 'Cap Fréhel', icon: '🗼', coords: [-2.3189, 48.6842], text: 'Rötliche Sandsteinklippen, rund 70 m.', top: true, zoom: 13 },
+      { name: 'Fort La Latte', icon: '🏰', coords: [-2.2847, 48.6683], text: 'Burg aus dem 14. Jahrhundert.', zoom: 14 },
+      { name: 'Château du Diable, Ploumanac\'h', icon: '🪨', coords: [-3.4748, 48.8347], text: 'Blockhaufen aus rosa Granit am Zöllnerpfad.', top: true, zoom: 14 },
+      { name: 'Leuchtturm Ploumanac\'h (Mean Ruz)', icon: '🗼', coords: [-3.4833, 48.8375], text: 'Leuchtturm aus rosa Granit, 15 m.', zoom: 15 },
+      { name: 'Les Tas de Pois', icon: '🪨', coords: [-4.6262, 48.2502], text: 'Sechs Felsen vor der Pointe de Pen-Hir.', top: true, zoom: 14 },
+      { name: 'Pointe du Raz', icon: '🌬️', coords: [-4.7411, 48.0403], text: 'Granitkap im äussersten Westen, 72 m.', top: true, zoom: 13 },
+      { name: 'Phare de la Vieille', icon: '🗼', coords: [-4.7564, 48.0406], text: 'Leuchtturm im Raz de Sein, seit 1995 automatisiert.', zoom: 14 }
+    ] },
+  { id: 'dday', num: 2, icon: '🎖️', tag: 'Storyline 2 · Normandie 1944', title: 'D-Day 1944: die Landungsstrände', sub: 'Der 6. Juni 1944 zwischen Utah und Sword Beach, und was heute daran erinnert.', coords: [-0.8686, 49.3689], photos: [], theme: 'stone', color: '#8E8E93', stampName: 'Strände der Erinnerung', source: 'Wikipedia (fr/en), Mémorial de Caen, ABMC, British Museum, OpenStreetMap',
+    text: [
+      'Am 6. Juni 1944 begann mit der Operation Neptune, dem Landungsteil der Operation Overlord, die grösste amphibische Landung der Geschichte. Auf rund 80 km Küste zwischen der Halbinsel Cotentin und der Orne-Mündung kamen bis zum Abend rund 156 000 Soldaten über See und aus der Luft an Land: Amerikaner, Briten, Kanadier und Kontingente weiterer Alliierter, darunter 177 Franzosen des Kommandos Kieffer.',
+      'Die Amerikaner landeten an Utah und Omaha, die Briten an Gold und Sword, die Kanadier an Juno. Omaha wurde zum verlustreichsten Abschnitt: steile Hänge, eine intakte Verteidigung und abgetriebene Landungsboote. Zwischen beiden Stränden erkletterten US-Ranger die rund 30 m hohen Klippen der Pointe du Hoc; die Bombentrichter prägen das Gelände bis heute.',
+      'Bayeux wurde am 7. Juni 1944 von britischen Truppen eingenommen, als erste bedeutende Stadt Frankreichs. Friedhöfe erinnern an die Toten aller Seiten: der amerikanische Friedhof in Colleville-sur-Mer über Omaha Beach, der britische Friedhof in Bayeux und der deutsche Friedhof La Cambe. In Arromanches liegen bei Ebbe noch Betonteile des künstlichen Hafens «Mulberry B».'
+    ],
+    facts: [
+      ['Am ersten Tag', 'rund 156 000 Soldaten an Land, davon etwa 24 000 Fallschirmjäger und Luftlandetruppen; je nach Zählweise 5000 bis 6939 Schiffe und Boote.'],
+      ['Verluste am 6. Juni', 'Alliierte über 10 000 Tote, Verwundete und Vermisste, davon mindestens 4414 bestätigte Tote; deutsche Verluste geschätzt 4000 bis 9000.'],
+      ['Omaha Beach', 'US-1. und 29. Infanteriedivision, rund 34 000 Mann bis zum Abend auf 8 km Küste; Verluste je nach Quelle 2000 bis über 5000.'],
+      ['Utah Beach', 'US-4. Infanteriedivision mit rund 21 000 Mann und 197 Verlusten.'],
+      ['Gold, Juno, Sword', 'Gold: britische 50. Division; Juno: 3. kanadische Division; Sword: britische 3. Division mit dem französischen Kommando Kieffer.'],
+      ['Pointe du Hoc', 'rund 225 Ranger unter James Rudder erkletterten die 30–35 m hohe Klippe. Die Geschütze waren abgezogen; Ranger fanden sie im Hinterland und machten sie unbrauchbar.'],
+      ['Port Winston (Mulberry B)', 'künstlicher Hafen vor Arromanches aus versenkten Betoncaissons; in zehn Monaten kamen rund 4 Mio. t Material und 500 000 Fahrzeuge an Land. Mulberry A vor Omaha zerstörte ein Sturm vom 19.–22. Juni.'],
+      ['Friedhöfe', 'Colleville-sur-Mer: 9389 Gräber auf rund 70 ha und 1557 Namen von Vermissten; Bayeux: 4648 Gräber (4142 Commonwealth, 466 Deutsche); La Cambe: 21 222 deutsche Gefallene.'],
+      ['Teppich von Bayeux', 'fast 70 m lange Wollstickerei des 11. Jahrhunderts über die Eroberung Englands 1066. Während der Reise nicht in Bayeux: bis 11.07.2027 im British Museum in London, das Museum in Bayeux wird umgebaut.']
+    ],
+    pointsTitle: 'Strände, Gedenkstätten und Museen',
+    points: [
+      { name: 'Utah Beach', icon: '🏖️', coords: [-1.1764, 49.4181], text: 'Landungsstrand der US-4. Infanteriedivision.' },
+      { name: 'Pointe du Hoc', icon: '🧗', coords: [-0.9889, 49.3958], text: 'Von US-Rangern erkletterte Klippe, heute ein Gelände voller Bombentrichter.', top: true },
+      { name: 'Deutscher Soldatenfriedhof La Cambe', icon: '🕯️', coords: [-1.0264, 49.3419], text: 'Ruhestätte von über 21 000 deutschen Gefallenen.' },
+      { name: 'Omaha Beach', icon: '🎖️', coords: [-0.8686, 49.3689], text: 'Der verlustreichste der fünf Landungsstrände.', top: true },
+      { name: 'Amerikanischer Friedhof Colleville-sur-Mer', icon: '✝️', coords: [-0.8575, 49.3600], text: '9389 Gräber über Omaha Beach.', top: true },
+      { name: 'Overlord Museum', icon: '🏛️', coords: [-0.8564, 49.3478], text: 'Museum zur Schlacht um die Normandie, eröffnet 2013.' },
+      { name: 'Musée du Débarquement, Arromanches', icon: '⚓', coords: [-0.6210, 49.3402], text: 'Ältestes D-Day-Museum (1954), mit Blick auf die Reste von Port Winston.', top: true },
+      { name: 'Gold Beach', icon: '🏖️', coords: [-0.5717, 49.3453], text: 'Landungsstrand der britischen 50. Division.' },
+      { name: 'Juno Beach', icon: '🍁', coords: [-0.4153, 49.3353], text: 'Landungsstrand der 3. kanadischen Division.' },
+      { name: 'Sword Beach', icon: '🏖️', coords: [-0.3211, 49.3064], text: 'Landungsstrand der britischen 3. Division und des Kommandos Kieffer.' },
+      { name: 'Bayeux War Cemetery', icon: '✝️', coords: [-0.7144, 49.2736], text: 'Britischer Soldatenfriedhof mit 4648 Gräbern.' },
+      { name: 'Kathedrale von Bayeux', icon: '⛪', coords: [-0.7033, 49.2756], text: 'Geweiht 1077, im Zentrum der am 7. Juni 1944 eingenommenen Stadt.' }
+    ] },
+  { id: 'gezeiten', num: 3, icon: '🌊', tag: 'Storyline 3 · Ebbe und Flut', title: 'Gezeiten: das Meer, das zweimal am Tag geht', sub: 'Bis 15 m Tidenhub in der Bucht des Mont-Saint-Michel, Gezeiteninsel und Gezeitenkraftwerk bei Saint-Malo.', coords: [-1.5114, 48.6361], photos: [], theme: 'blue', color: '#64D2FF', stampName: 'Gezeiten-Kenner', source: 'Wikipedia (de/fr/en), France.fr, Universalis, IMCCE, OpenStreetMap',
+    text: [
+      'Zweimal am Tag, etwa alle 12 Stunden 25 Minuten, kommt das Meer in der Bucht des Mont-Saint-Michel zurück. Mond und Sonne ziehen am Wasser der Erde; bei Neu- und Vollmond wirken ihre Kräfte zusammen (Springtide), bei Halbmond heben sie sich teilweise auf (Nipptide). Dass das Wasser hier so hoch steigt, liegt an der Küste: Die Gezeitenwelle wird im flachen Golf zwischen Normandie und Bretagne gebremst, im Trichter der Bucht zusammengedrängt und durch Resonanz im Ärmelkanal verstärkt. Im Mittel steigt es um 10 m, bei aussergewöhnlichen Springtiden um bis zu 15 m; bei Ebbe zieht sich das Meer 6 bis 10 km zurück.',
+      'Das Bild der Flut «im Galopp eines Pferdes» stammt nicht von Victor Hugo, sondern von Théophile Gautier (1859). Tatsächlich steigt das Wasser mit rund 3,6 km/h, etwa im Schritttempo. Gefährlich ist das Watt trotzdem: In den Prielen strömt es mit über 2 m/s, und Treibsand hält fest. Wattwanderungen nur mit Führung.',
+      'Der Mont wäre fast verlandet. Ein Sperrwerk am Couesnon (2006–2009) spült seither den Sand weg, und seit 2014 führt eine 756 m lange Brücke hinüber, unter der das Wasser durchfliessen kann. Bei sehr hohen Koeffizienten (über 110) ist der Berg wieder eine Insel. In Saint-Malo steigt das Wasser um bis zu 13–14 m. Bei Ebbe geht man zu Fuss zum Grand Bé mit dem Grab von Chateaubriand, und an der Rance erzeugt seit 1966 ein Gezeitenkraftwerk Strom aus genau diesem Hub.'
+    ],
+    facts: [
+      ['Tidenhub der Bucht', 'im Mittel 10 m, bei mittlerer Springtide 12 m, aussergewöhnlich bis 15 m.'],
+      ['Rückzug des Meeres', 'je nach Tide rund 6 bis 10 km.'],
+      ['Tempo der Flut', 'im Mittel 3,6 km/h, gemessen höchstens rund 6 km/h; in Prielen über 2 m/s.'],
+      ['Koeffizient', 'Skala 20–120 (berechnet für Brest); über 70 spricht man von Springtide, ab 100 von «grandes marées». Im Juni 2027 sind keine «grandes marées»: Der Mont wird an den Reisetagen nicht zur Insel.'],
+      ['Mont-Saint-Michel', 'Fels bis zur Abteikirche 78,6 m, Spitze der Michaelsstatue auf 157,1 m; Mont und Bucht seit 1979 UNESCO-Welterbe, rund 2,5 Mio. Besucher pro Jahr.'],
+      ['Brücke und Sperrwerk', 'Sperrwerk am Couesnon 2006–2009 mit 8 Toren; Brücke von Dietmar Feichtinger, eröffnet am 22. Juli 2014, 756 m lang.'],
+      ['Saint-Malo', 'Tidenhub bis 13–14 m.'],
+      ['Grand Bé', 'bei Niedrigwasser zu Fuss vom Strand Bon-Secours erreichbar, etwa 1,5 h vor bis 1,5 h nach Niedrigwasser; bei Springtide warnt ein Hornbläser. Grab von Chateaubriand (†1848).'],
+      ['Gezeitenkraftwerk Rance', 'gebaut 1963–1966, 240 MW aus 24 Turbinen, rund 500 GWh pro Jahr; bis 2011 das grösste der Welt.'],
+      ['Tipp', 'Gezeitentabellen für die Reisetage kurz vorher prüfen (SHOM, maree.info); für Juni 2027 sind sie noch nicht vollständig veröffentlicht.']
+    ],
+    pointsTitle: 'Orte der Gezeiten',
+    points: [
+      { name: 'Mont-Saint-Michel', icon: '⛪', coords: [-1.5114, 48.6361], text: 'Felsinsel mit Abtei in der Bucht mit den grössten Gezeiten der Region.', top: true, zoom: 13 },
+      { name: 'Brücke zum Mont (Passerelle)', icon: '🌉', coords: [-1.5087, 48.6321], text: '756 m lang, seit 2014; das Meer fliesst darunter durch.', zoom: 14 },
+      { name: 'Saint-Malo Intra-Muros', icon: '🏰', coords: [-2.0257, 48.6493], text: 'Ummauerte Korsarenstadt mit bis 13–14 m Tidenhub.', top: true, zoom: 14 },
+      { name: 'Grand Bé', icon: '🏝️', coords: [-2.0333, 48.6522], text: 'Gezeiteninsel mit dem Grab von Chateaubriand, nur bei Ebbe zu Fuss.', top: true, zoom: 15 },
+      { name: 'Gezeitenkraftwerk Rance', icon: '⚡', coords: [-2.0283, 48.6172], text: 'Seit 1966 Strom aus Ebbe und Flut, 240 MW.', zoom: 13 }
+    ] },
+  { id: 'breizh', num: 4, icon: '🏴', tag: 'Storyline 4 · Breizh', title: 'Bretonische Identität', sub: 'Eine keltische Sprache, eine schwarz-weisse Flagge und Ortsnamen mit Bedeutung.', coords: [-3.8270, 48.3], photos: [], theme: 'stone', color: '#E5E5EA', stampName: 'Breizh-Kenner', source: 'Wikipedia (fr/de/en), Région Bretagne (Umfragen 2018/2024), Ofis publik ar brezhoneg',
+    text: [
+      'Bretonisch (Brezhoneg) ist eine keltische Sprache, aber keine Nachfahrin des Gallischen: Sie kam im 5. und 6. Jahrhundert mit Siedlern von der Insel Britannien, die vor den Angelsachsen auswichen. Darum tragen viele Orte die Namen walisischer Heiliger, so Saint-Malo und Perros-Guirec.',
+      'Bretonisch ist keine Amtssprache, die UNESCO stuft es als ernsthaft gefährdet ein. Die Umfrage der Region zählte 2018 rund 214 000 Sprecherinnen und Sprecher, 2024 noch rund 107 000. Seit 1977 unterrichten die Diwan-Schulen («der Keim») auf Bretonisch. Zweisprachige Ortstafeln sind vor allem im Westen verbreitet.',
+      'Überall weht die Gwenn-ha-Du, die «Weiss-Schwarze», von Morvan Marchal in den 1920er-Jahren entworfen. Das Herzogtum Bretagne wurde 1532 mit Frankreich vereint. Lebendig ist die Kultur in den Pardons, im Fest-Noz, in den Pfarrbezirken bei Morlaix und in der Fayence von Quimper.'
+    ],
+    facts: [
+      ['Herkunft', 'Bretonisch geht auf Einwanderer aus Britannien zurück (5.–6. Jahrhundert), nicht auf das Gallische.'],
+      ['Sprecher', 'Umfragen der Region: rund 214 000 (2018), rund 107 000 (2024).'],
+      ['Diwan', 'die erste Schule öffnete 1977; im Herbst 2024 lernten 3915 Kinder auf Bretonisch.'],
+      ['Gwenn-ha-Du', 'neun Streifen für die historischen Landesteile: vier weisse für das bretonischsprachige Westland, fünf schwarze für das Gallo-Gebiet im Osten; die Hermelinschwänze stammen aus dem Wappen der Herzöge.'],
+      ['Union mit Frankreich', 'am 4. August 1532 baten die Stände in Vannes um die «ewige Union», am 13. August folgte das Unionsedikt.'],
+      ['Fest-Noz', '«Nachtfest» mit Tanz und Musik, seit 2012 UNESCO-Kulturerbe.'],
+      ['Enclos paroissiaux', 'umfriedete Pfarrbezirke mit Kirche, Triumphtor, Beinhaus und Kalvarienberg, Blütezeit im 16. Jahrhundert, z. B. Guimiliau bei Morlaix.'],
+      ['Troménie von Locronan', 'die grosse Prozession über 12 km findet alle sechs Jahre statt (zuletzt 2025, wieder 2031), die kleine jährlich am zweiten Julisonntag, also nach der Reise.'],
+      ['Fayence von Quimper', 'bemaltes Geschirr, im Viertel Locmaria seit rund 1700 hergestellt.']
+    ],
+    pointsTitle: 'Ortsnamen: Französisch · Bretonisch · Bedeutung',
+    points: [
+      { name: 'Saint-Malo', sub: 'Sant-Maloù', icon: '⚓', coords: [-2.026, 48.6495], text: 'Nach Bischof Maclou (Malo), der aus dem heutigen Wales kam.' },
+      { name: 'Dinan', sub: 'Dinan', icon: '🏰', coords: [-2.0477, 48.454], text: 'Wohl von din, «Festung» oder «befestigte Höhe»; die Deutung ist umstritten.' },
+      { name: 'Paimpol', sub: 'Pempoull', icon: '🎣', coords: [-3.0484, 48.7795], text: 'penn «Ende» und poull «Teich»: «Ende des Teichs». Einst Hafen der Islandfischer.' },
+      { name: 'Tréguier', sub: 'Landreger', icon: '⛪', coords: [-3.232, 48.7842], text: 'Von lann, «geweihter Ort, Kloster»: Kloster im Trégor.' },
+      { name: 'Perros-Guirec', sub: 'Perroz-Gireg', icon: '🪨', coords: [-3.4432, 48.8147], text: 'penn «Ende» und roz «Vorgebirge», dazu der heilige Guirec.' },
+      { name: 'Ploumanac\'h', sub: 'Poull Manac\'h', icon: '🌸', coords: [-3.4844, 48.8318], text: '«Tümpel des Mönchs», mitten in der Côte de Granit Rose.' },
+      { name: 'Morlaix', sub: 'Montroulez', icon: '🌉', coords: [-3.8332, 48.5825], text: '1128 als «Mons Relaxus» belegt; die Herkunft ist unklar.' },
+      { name: 'Crozon', sub: 'Kraozon', icon: '🏞️', coords: [-4.4894, 48.2464], text: 'Keltisch für «steiniger Ort».' },
+      { name: 'Locronan', sub: 'Lokorn', icon: '🙏', coords: [-4.2077, 48.0985], text: 'lok «geweihter Ort»: Ort des heiligen Ronan.' },
+      { name: 'Pointe du Raz', sub: 'Beg ar Raz', icon: '🌊', coords: [-4.7367, 48.0399], text: 'beg «Spitze», raz «reissende Strömung».' },
+      { name: 'Quimper', sub: 'Kemper', icon: '🏺', coords: [-4.1025, 47.996], text: '«Zusammenfluss» von Steir, Odet und Jet.', top: true },
+      { name: 'Concarneau', sub: 'Konk-Kerne', icon: '🐟', coords: [-3.9224, 47.8757], text: '«Bucht in der Cornouaille» (Kerne).' },
+      { name: 'Carnac', sub: 'Karnag', icon: '🗿', coords: [-3.0794, 47.5837], text: 'Von karn, «Steinhaufen».' },
+      { name: 'Vannes', sub: 'Gwened', icon: '🏛️', coords: [-2.7599, 47.6587], text: 'Vom Volk der Veneter; hier baten 1532 die Stände um die Union mit Frankreich.' }
+    ] },
+  { id: 'carnac', num: 5, icon: '🗿', tag: 'Storyline 5 · Jungsteinzeit', title: 'Die Megalithen von Carnac', sub: 'Rund 3000 Menhire in Reihen, 6000 Jahre alt und bis heute ein Rätsel.', coords: [-3.0622, 47.5981], photos: [], theme: 'stone', color: '#AF8F6F', stampName: 'Steinzeit-Forscher', source: 'Wikipedia (fr/en), UNESCO, Centre des monuments nationaux, OpenStreetMap',
+    text: [
+      'Bei Carnac stehen rund 3000 Menhire in langen, parallelen Reihen, die grösste Ansammlung von Steinreihen der Welt. Die drei Hauptfelder Ménec, Kermario und Kerlescan ziehen sich über etwa 4 km durch die Landschaft. Alle Steine sind aus lokalem Granit, die grössten rund 4 m hoch. Errichtet wurden sie in der Jungsteinzeit, je nach Quelle um 4500 bis 3300 v. Chr.',
+      'Wozu die Reihen dienten, weiss niemand sicher: Gedeutet wurden sie als Kalender, Kultstätte, Grabmonument oder Zeichen eines Stammesverbands, belegt ist keine Deutung. Gesichert ist, dass die Region im 5. Jahrtausend v. Chr. ein Zentrum monumentaler Bauten war, mit dem Tumulus Saint-Michel, dem verzierten Ganggrab von Gavrinis und dem Grand Menhir brisé von Locmariaquer. Die Legende sieht in den Steinen römische Soldaten, die der heilige Cornély auf der Flucht in Stein verwandelte.',
+      'Seit Juli 2025 gehören die «Mégalithes de Carnac et des rives du Morbihan» zum UNESCO-Welterbe. Zum Schutz sind die Hauptfelder eingezäunt, Schafe halten die Vegetation kurz. Von April bis September sind die Felder innerhalb der Zäune nur mit Führung zugänglich; der Weg rund um die Felder ist frei.'
+    ],
+    facts: [
+      ['Anzahl', 'rund 3000 Menhire; ursprünglich waren es deutlich mehr.'],
+      ['Ménec', 'rund 1050 Menhire in 11 Reihen über knapp 1 km, die grössten (rund 4 m) am Westende.'],
+      ['Kermario', 'rund 1000 Menhire in 10 Reihen über 1,1–1,3 km.'],
+      ['Kerlescan', 'das am besten erhaltene Feld; die Angaben zu Steinen und Länge gehen weit auseinander.'],
+      ['Alter', 'Jungsteinzeit, je nach Quelle um 4500 bis 3300 v. Chr.'],
+      ['Géant du Manio', 'mit rund 6,5 m der höchste Menhir von Carnac.'],
+      ['Tumulus Saint-Michel', 'Grabhügel von rund 125 m Länge und 12 m Höhe; Funde von Beilen aus Jadeit.'],
+      ['Grand Menhir brisé', 'in Locmariaquer, rund 20 m lang und 300 t schwer, einst der grösste bekannte Menhir; heute in vier Teilen.'],
+      ['UNESCO-Welterbe', 'seit 12. Juli 2025, als erste ganz bretonische Welterbestätte.'],
+      ['Besuch', 'April bis September innerhalb der Zäune nur mit Führung (Maison des Mégalithes); Rundweg ganzjährig frei.']
+    ],
+    pointsTitle: 'Steinreihen und Grabhügel',
+    points: [
+      { name: 'Maison des Mégalithes', icon: '🏛️', coords: [-3.0823, 47.5915], text: 'Besucherzentrum und Start der Führungen.' },
+      { name: 'Alignements du Ménec', icon: '🗿', coords: [-3.0797, 47.5933], text: 'Rund 1050 Menhire in 11 Reihen.', top: true },
+      { name: 'Alignements de Kermario', icon: '🗿', coords: [-3.0622, 47.5981], text: 'Rund 1000 Menhire in 10 Reihen.', top: true },
+      { name: 'Alignements de Kerlescan', icon: '🗿', coords: [-3.0484, 47.6044], text: 'Das am besten erhaltene Feld.', top: true },
+      { name: 'Géant du Manio', icon: '🪨', coords: [-3.0561, 47.6036], text: 'Mit 6,5 m der höchste Menhir von Carnac.' },
+      { name: 'Tumulus Saint-Michel', icon: '⛰️', coords: [-3.0734, 47.5878], text: 'Grabhügel, 125 m lang und 12 m hoch.' },
+      { name: 'Grand Menhir brisé, Locmariaquer', icon: '💔', coords: [-2.9502, 47.5713], text: 'Rund 20 m und 300 t, in vier Teile zerbrochen.' },
+      { name: 'Cairn de Gavrinis', icon: '🌀', coords: [-2.8989, 47.5719], text: 'Ganggrab auf einer Insel im Golf von Morbihan, nur per Boot mit Führung.' }
+    ] },
+  { id: 'kulinarik', num: 6, icon: '🧀', tag: 'Storyline 6 · Kulinarik', title: 'Käse, Äpfel, Butter und Meer', sub: 'Was Normandie und Bretagne auf den Tisch bringen, und was im Juni Saison hat.', coords: [-1.8516, 48.6760], photos: [], theme: 'amber', color: '#FF9F0A', stampName: 'Gourmet des Westens', showLokale: true, source: 'Wikipedia (fr/de), INAO, Tourisme Bretagne, Taste France, Breizh-info',
+    text: [
+      'Die Normandie isst, was ihre Kühe und Apfelbäume hergeben. Vier Käse tragen eine geschützte Herkunftsbezeichnung: Neufchâtel in Herzform, der quadratische Pont-l\'Évêque, der Livarot mit seinen Schilfstreifen und der Camembert de Normandie aus Rohmilch. Aus den Äpfeln werden Cidre, Pommeau und Calvados. Am Mont-Saint-Michel gehören die Omelette der Mère Poulard und das Lamm von den Salzwiesen dazu.',
+      'Die Bretagne lebt von Buchweizen, Butter und Meer. Die Galette aus Buchweizenmehl ist salzig gefüllt, die Crêpe aus Weizenmehl meist süss. Dazu kommen der Kouign-amann («Butterkuchen»), der Far breton mit Dörrpflaumen, der Caramel au beurre salé aus Quiberon, die Austern von Cancale, Cidre und der Honigmet Chouchen.',
+      'Für den Juni wichtig: Jakobsmuscheln sind nicht in Saison (Fang vom 1. Oktober bis 15. Mai), und die Moules de bouchot der Bucht des Mont-Saint-Michel kommen erst ab Mitte Juli in den Verkauf. Dafür sind die Erdbeeren von Plougastel reif.'
+    ],
+    facts: [
+      ['Camembert de Normandie', 'AOC seit 1983, AOP seit 1996: nur Rohmilch, mindestens 250 g, mindestens fünfmal mit der Kelle in die Form geschöpft. Käse aus dem Dorf Camembert ist schon 1708 bezeugt; die Geschichte von Marie Harel und dem Priester ist eine spätere Legende.'],
+      ['Livarot, der «Colonel»', 'AOC seit 1975; die drei bis fünf Schilfstreifen erinnern an die Rangabzeichen eines Obersten.'],
+      ['Pont-l\'Évêque und Neufchâtel', 'Pont-l\'Évêque (AOC 1972) ist quadratisch und schon 1230 erwähnt; Neufchâtel (AOC 1969) hat meist Herzform.'],
+      ['Calvados und Pommeau', 'Calvados reift mindestens zwei Jahre im Eichenfass, VSOP vier, XO ab sechs Jahren. Pommeau (AOC 1991) ist Apfelmost mit Calvados, mindestens 14 Monate im Fass.'],
+      ['Mère Poulard', 'Annette Poulard (1851–1931) machte ihre luftige Omelette am Mont-Saint-Michel berühmt, gebacken über offenem Holzfeuer.'],
+      ['Lamm von den Salzwiesen', 'Prés-salés du Mont-Saint-Michel, AOC seit 2009: Die Lämmer weiden auf den Salzwiesen der Bucht.'],
+      ['Galette oder Crêpe', 'Galette aus Buchweizen (blé noir), salzig; Crêpe aus Weizen (froment), süss. In der Basse-Bretagne heisst auch die Buchweizen-Variante oft «crêpe».'],
+      ['Kouign-amann', 'aus kouign «Kuchen» und amann «Butter»; er soll um 1860 in Douarnenez entstanden sein.'],
+      ['Austern von Cancale', 'Franz I. erhob Cancale 1545 zur Stadt, weil es den Hof mit Austern belieferte.'],
+      ['Im Juni', 'Jakobsmuscheln geschlossen (Fang Oktober bis Mitte Mai), Moules de bouchot erst ab Mitte Juli; reif sind die Erdbeeren von Plougastel, das Erdbeerfest ist jeweils am zweiten Junisonntag.']
+    ],
+    pointsTitle: 'Wo es herkommt',
+    points: [
+      { name: 'Camembert', icon: '🧀', coords: [0.1774, 48.8933], text: 'Das Dorf, nach dem der Käse heisst.' },
+      { name: 'Livarot', icon: '🧀', coords: [0.152, 49.0053], text: 'Heimat des «Colonel».' },
+      { name: 'Pont-l\'Évêque', icon: '🧀', coords: [0.1833, 49.285], text: 'Quadratischer Käse aus dem Pays d\'Auge.' },
+      { name: 'Honfleur, Pays d\'Auge', icon: '🍎', coords: [0.2339, 49.4197], text: 'Tor zum Land von Cidre, Pommeau und Calvados.', top: true },
+      { name: 'Mont-Saint-Michel', icon: '🍳', coords: [-1.5115, 48.636], text: 'Omelette der Mère Poulard und Lamm von den Salzwiesen.', top: true },
+      { name: 'Cancale', icon: '🦪', coords: [-1.8507, 48.6772], text: 'Austernstadt bei Saint-Malo.', top: true },
+      { name: 'Plougastel-Daoulas', icon: '🍓', coords: [-4.3697, 48.3742], text: 'Erdbeeren, im Juni reif.' },
+      { name: 'Douarnenez', icon: '🧈', coords: [-4.3311, 48.0944], text: 'Mutmasslicher Geburtsort des Kouign-amann.' },
+      { name: 'Concarneau', icon: '🐟', coords: [-3.9224, 47.8757], text: 'Fischereihafen mit der Ville Close.' },
+      { name: 'Quiberon', icon: '🍬', coords: [-3.1215, 47.4874], text: 'Hier wurde der Caramel au beurre salé berühmt (nahe Carnac).' }
+    ] }
+];
 
 /* Weitere Inhalte, leer bis sie gebraucht werden (Aufbau wie in patagonien/trip/trip.js). */
 const WATERS = [];
